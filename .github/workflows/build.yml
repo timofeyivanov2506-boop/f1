@@ -31,10 +31,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Prepare Android SDK and bundled YAMNet
-        run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          bash scripts/fetch-yamnet.sh
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Fetch bundled YAMNet
+        run: bash scripts/fetch-yamnet.sh
       - name: Build debug APK and run unit tests
         run: gradle :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
       - name: Verify debug APK version and model
@@ -62,10 +64,12 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
-      - name: Prepare Android SDK and bundled YAMNet
-        run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          bash scripts/fetch-yamnet.sh
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Fetch bundled YAMNet
+        run: bash scripts/fetch-yamnet.sh
       - name: Build unsigned release APK
         run: gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon --stacktrace
       - name: Sign and verify APK
@@ -87,7 +91,8 @@ jobs:
           signer="$sdk/build-tools/35.0.0/apksigner"
           aligner="$sdk/build-tools/35.0.0/zipalign"
           if [[ ! -x "$signer" || ! -x "$aligner" ]]; then
-            sdkmanager 'build-tools;35.0.0'
+            echo 'Android Build Tools 35.0.0 are missing from the SDK.' >&2
+            exit 1
           fi
           umask 077
           tmp=$(mktemp -d "$RUNNER_TEMP/klipper-sign.XXXXXX")
